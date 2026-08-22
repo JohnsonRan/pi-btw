@@ -1,0 +1,57 @@
+{
+  "name": "pi-btw",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claude Code-style /btw side questions for the Pi coding agent",
+  "type": "module",
+  "license": "MIT",
+  "author": "JohnsonRan",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-coding-agent",
+    "btw",
+    "side-question",
+    "claude-code"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JohnsonRan/pi-btw.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JohnsonRan/pi-btw/issues"
+  },
+  "homepage": "https://github.com/JohnsonRan/pi-btw#readme",
+  "files": [
+    "extensions",
+    "README.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions"
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "check:diff": "git diff --check",
+    "check:pack": "npm pack --dry-run --cache .npm-cache",
+    "check": "npm run typecheck && npm run check:diff && npm run check:pack"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-agent-core": ">=0.84.2",
+    "@earendil-works/pi-ai": ">=0.84.2",
+    "@earendil-works/pi-coding-agent": ">=0.84.2",
+    "@earendil-works/pi-tui": ">=0.84.2"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-agent-core": "0.84.2",
+    "@earendil-works/pi-ai": "0.84.2",
+    "@earendil-works/pi-coding-agent": "0.84.2",
+    "@earendil-works/pi-tui": "0.84.2",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
