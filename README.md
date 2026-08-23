@@ -2,7 +2,7 @@
 
 Claude Code-style `/btw` side questions for the [Pi coding agent](https://pi.dev).
 
-Ask a quick question about the current session while the main agent keeps working. The side request sees a compaction-aware snapshot of the conversation, has no tools, and does not enter the main conversation history or context.
+Ask a quick question about the current session while the main agent keeps working. The side request sees a compaction-aware snapshot of the conversation and has no tools. It stays outside the main conversation unless you explicitly promote an answer.
 
 ## Install
 
@@ -34,14 +34,15 @@ Run `/reload` after installing into an existing Pi session.
 /btw why did we choose this approach?
 ```
 
-Run `/btw` without a question to reopen the latest answer.
+Run `/btw` without a question to reopen the latest answer. In the answer overlay, press `P` to promote the selected question and answer into the main conversation context without interrupting the active task.
 
 ## Behavior
 
 - Executes immediately, including while the main agent is streaming.
 - Calls the active model independently with low reasoning effort and no tools.
 - Uses the current compaction-aware session context as a read-only snapshot.
-- Keeps side questions and answers out of the main transcript and LLM context.
+- Keeps side questions and answers out of the main transcript and LLM context by default.
+- Promotes the selected side discussion to the main context with `P`; promoted answers are marked as unverified and do not trigger a new turn.
 - Shows answers in a dismissible overlay.
 - Keeps up to 20 answers in memory for the current extension load.
 - Supports `Up`/`Down` scrolling and `Left`/`Right` history navigation.

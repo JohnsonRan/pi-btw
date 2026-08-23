@@ -31,6 +31,12 @@ interface BtwAnswer {
 	answer: string;
 	model: string;
 	timestamp: number;
+	promoted?: boolean;
+}
+
+interface BtwOverlayAction {
+	type: "promote";
+	answer: BtwAnswer;
 }
 
 interface CompletionResult {
@@ -91,6 +97,10 @@ function extractText(response: { content: Array<{ type: string; text?: string }>
 		.trim();
 }
 
+function formatPromotedAnswer(answer: BtwAnswer): string {
+	return `The user promoted this BTW side discussion as relevant context. The side answer was generated without tools and may be unverified.\n\nQuestion:\n${answer.question}\n\nSide answer:\n${answer.answer}`;
+}
+
 class BtwAnswerOverlay implements Focusable {
 	readonly width = 88;
 	focused = false;
@@ -103,7 +113,7 @@ class BtwAnswerOverlay implements Focusable {
 		private readonly tui: TUI,
 		private readonly theme: Theme,
 		private readonly history: BtwAnswer[],
-		private readonly done: () => void,
+		private readonly done: (action?: BtwOverlayAction) => void,
 	) {
 		this.index = history.length - 1;
 	}
@@ -120,6 +130,11 @@ class BtwAnswerOverlay implements Focusable {
 			matchesKey(data, "space")
 		) {
 			this.done();
+			return;
+		}
+
+		if (data === "p" || data === "P" || matchesKey(data, "p")) {
+			this.done({ type: "promote", answer: this.history[this.index] });
 			return;
 		}
 
@@ -179,7 +194,10 @@ class BtwAnswerOverlay implements Focusable {
 		}
 
 		const scroll = this.maxScroll > 0 ? ` | line ${this.scrollOffset + 1}/${this.maxScroll + 1}` : "";
-		lines.push(row(this.theme.fg("dim", `Enter/Esc/Space close | Up/Down scroll | Left/Right history${scroll}`)));
+		const promote = answer.promoted ? "P promoted" : "P promote to main context";
+		lines.push(
+			row(this.theme.fg("dim", `${promote} | Enter/Esc/Space close | Up/Down scroll | Left/Right history${scroll}`)),
+		);
 		lines.push(this.theme.fg("border", `+${"-".repeat(innerWidth)}+`));
 		return lines;
 	}
@@ -188,11 +206,38 @@ class BtwAnswerOverlay implements Focusable {
 export default function (pi: ExtensionAPI) {
 	const history: BtwAnswer[] = [];
 
+	const promoteAnswer = (answer: BtwAnswer, ctx: ExtensionCommandContext) => {
+		if (answer.promoted) {
+			ctx.ui.notify("This BTW answer is already in the main context", "info");
+			return;
+		}
+
+		pi.sendMessage(
+			{
+				customType: "btw-promoted",
+				content: formatPromotedAnswer(answer),
+				display: true,
+				details: {
+					question: answer.question,
+					answer: answer.answer,
+					model: answer.model,
+					timestamp: answer.timestamp,
+				},
+			},
+			{ triggerTurn: false, deliverAs: "nextTurn" },
+		);
+		answer.promoted = true;
+		ctx.ui.notify("BTW discussion added to the main context", "info");
+	};
+
 	const showAnswer = async (ctx: ExtensionCommandContext) => {
-		await ctx.ui.custom<void>(
+		const action = await ctx.ui.custom<BtwOverlayAction | undefined>(
 			(tui, theme, _keybindings, done) => new BtwAnswerOverlay(tui, theme, history, done),
 			{ overlay: true },
 		);
+		if (action?.type === "promote") {
+			promoteAnswer(action.answer, ctx);
+		}
 	};
 
 	pi.registerCommand("btw", {
