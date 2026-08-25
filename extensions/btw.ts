@@ -224,7 +224,7 @@ export default function (pi: ExtensionAPI) {
 					timestamp: answer.timestamp,
 				},
 			},
-			{ triggerTurn: false, deliverAs: "nextTurn" },
+			{ deliverAs: "steer" },
 		);
 		answer.promoted = true;
 		ctx.ui.notify("BTW discussion added to the main context", "info");
